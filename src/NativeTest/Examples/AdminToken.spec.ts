@@ -51,9 +51,11 @@ export async function getAdminToken(request: APIRequestContext): Promise<string>
     expect(tokenResponse.status(), 'Token isteği 200 donmeli').toBe(200);
 
     const tokenBody = await tokenResponse.json();
-    console.log(tokenBody);
-    const token = tokenBody.data.acces_token;
-    console.log('Token: ', token);
+    //console.log(tokenBody);
+    const token = tokenBody.data.access_token;
+    //console.log('Token: ', token);
+
+    console.dir('Token alma islemi basarili');
 
     return tokenBody.data.access_token;
 }
