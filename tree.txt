@@ -1,0 +1,34 @@
+"C:\Program Files\nodejs\node.exe" --import file:/C:/Program%20Files/JetBrains/WebStorm%202025.3.3/plugins/nodeJS/js/ts-file-loader/node_modules/tsx/dist/loader.cjs C:\Users\user\WebstormProjects\ts-project-backend97\generate-tree.ts
+ts-project-backend97
+├── CODEOWNERS
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── Config.ts
+├── KurulumVideolari.html
+├── Readme.md
+├── cucumber.json
+├── example.Config.ts
+├── generate-tree.ts
+├── package-lock.json
+├── package.json
+├── playwright.config.ts
+├── src
+│   ├── NativeTest
+│   │   ├── Blogs
+│   │   └── PricePlans
+│   │       └── US011TC01_ATIN_get.spec.ts
+│   ├── Runners
+│   │   └── TestRunner.js
+│   ├── features
+│   │   ├── Blogs
+│   │   └── PricePlans
+│   ├── step-definitions
+│   │   ├── LoginPluginLogger.ts
+│   │   └── hooks.ts
+│   └── utils
+│       ├── API_Methods.ts
+│       ├── Authentication.ts
+│       ├── LoggerHelper.ts
+│       └── PricePlansTestData.ts
+├── tree.txt
+└── tsconfig.json

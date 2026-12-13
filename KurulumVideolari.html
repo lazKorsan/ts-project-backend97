@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA101 Framework — Video Eğitim Serisi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+            color: #0F172A;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .card-surface {
+            background: #FFFFFF;
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        .video-card {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .video-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.1);
+        }
+        .video-card.active {
+            border-color: #0284C7;
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2), 0 14px 28px -8px rgba(2, 132, 199, 0.18);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/20 selection:text-sky-900">
+<div class="min-h-screen pb-16">
+    <!-- Top Header -->
+    <header class="border-b border-slate-200/90 glass-header sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/25 shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5.14v14l11-7-11-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">QA101 Framework</h1>
+                        <span class="px-2.5 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                7 Video
+              </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500">Kurulum, dinamik senaryolar ve Playwright Cucumber test koşumu</p>
+                </div>
+            </div>
+
+            <!-- Search Box -->
+            <div class="relative w-full sm:w-64">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"></path>
+                </svg>
+                <input id="searchInput" type="text" placeholder="Video ara..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100/80 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition">
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-5 sm:px-8 pt-8 space-y-10">
+        <!-- Featured Active Player -->
+        <section id="playerSection" class="rounded-2xl border border-slate-200/90 card-surface overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+                <!-- Video Frame Container -->
+                <div class="lg:col-span-8 bg-slate-900 relative aspect-video group">
+                    <!-- YouTube API Target -->
+                    <div id="ytPlayerMount" class="w-full h-full"></div>
+
+                    <!-- Fallback Overlay (If file:// blocks embed or video restricts embedding) -->
+                    <div id="embedFallback" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-20">
+                        <img id="fallbackThumb" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+                        <div class="relative z-10 max-w-md space-y-4">
+                            <div class="w-14 h-14 mx-auto rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-white font-semibold text-base">Bu video yerel dosya (file://) kısıtlamasına takıldı</h3>
+                            <p class="text-slate-300 text-xs leading-relaxed">
+                                YouTube, doğrudan bilgisayardan açılan HTML dosyalarında oynatıcıyı kısıtlayabilir. Sayfayı yerel sunucu (Live Server) ile açabilir veya videoyu doğrudan yeni sekmede başlatabilirsiniz.
+                            </p>
+                            <a id="fallbackOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm transition shadow-lg">
+                                <span>Videoyu YouTube'da Oynat</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5v14h14"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Video Details -->
+                <div class="lg:col-span-4 p-6 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-slate-200/80 bg-white">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                <span id="activeIndexBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-mono text-xs font-semibold">
+                  BÖLÜM 01 / 07
+                </span>
+                            <span id="activeTimeBadge" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-mono text-xs">
+                  00:00
+                </span>
+                        </div>
+
+                        <h2 id="activeTitle" class="text-xl font-bold text-slate-900 leading-snug">
+                            QA101 Framework Tanıtımı
+                        </h2>
+
+                        <p id="activeDescription" class="text-sm text-slate-600 leading-relaxed">
+                            Oynatma listesinden bir video seçin veya aşağıdaki kartlardan doğrudan ilgili bölüme geçin.
+                        </p>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                        <a id="activeExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm transition shadow-sm">
+                            <span>YouTube'da Aç</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5v14h14"></path>
+                            </svg>
+                        </a>
+
+                        <button id="nextBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 font-medium text-sm transition">
+                            <span>Sonraki</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Playlist Section -->
+        <section class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span>Eğitim Videoları</span>
+                    <span id="visibleCount" class="text-xs font-mono text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">7</span>
+                </h3>
+
+                <!-- Category Filters -->
+                <div class="flex flex-wrap items-center gap-2" id="filterPills">
+                    <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white border border-sky-600 shadow-2xs transition">
+                        Tümü
+                    </button>
+                    <button data-filter="setup" class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900 transition">
+                        Tanıtım &amp; Kurulum
+                    </button>
+                    <button data-filter="scenarios" class="filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900 transition">
+                        Senaryolar &amp; Testler
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Cards Grid -->
+            <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- Empty Search State -->
+            <div id="emptyState" class="hidden py-14 text-center rounded-2xl border border-dashed border-slate-300 bg-white/70">
+                <p class="text-slate-500 text-sm">Aramanızla eşleşen video bulunamadı.</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Official YouTube IFrame API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+    const videos = [
+        {
+            id: 'WNDWzhUIRd8',
+            title: 'QA101 Framework Tanıtımı',
+            url: 'https://www.youtube.com/watch?v=WNDWzhUIRd8',
+            start: 0,
+            category: 'setup',
+            description: 'QA101 test otomasyon framework mimarisine genel bakış ve temel özellikler.'
+        },
+        {
+            id: 'RAuJYCR_ufo',
+            title: 'Framework Kurulumu',
+            url: 'https://www.youtube.com/watch?v=RAuJYCR_ufo&t=50s',
+            start: 50,
+            category: 'setup',
+            description: 'Gerekli bağımlılıkların yüklenmesi ve projenin yerel ortamda ayağa kaldırılması.'
+        },
+        {
+            id: '5BNcwoDXnOg',
+            title: 'Dynamic Register İşlemleri',
+            url: 'https://www.youtube.com/watch?v=5BNcwoDXnOg&t=3s',
+            start: 3,
+            category: 'scenarios',
+            description: 'Dinamik veri üretimi ile kullanıcı kayıt (register) senaryolarının otomasyonu.'
+        },
+        {
+            id: 'rpk15tZYGKE',
+            title: 'PNG Yükleme İşlemleri',
+            url: 'https://www.youtube.com/watch?v=rpk15tZYGKE&t=663s',
+            start: 663,
+            category: 'scenarios',
+            description: 'Test senaryolarında dosya ve PNG görsel yükleme adımlarının uygulanması.'
+        },
+        {
+            id: '7A6kEY3FBVc',
+            title: 'Dinamik Randevu Oluşturma İşlemleri',
+            url: 'https://www.youtube.com/watch?v=7A6kEY3FBVc&t=22s',
+            start: 22,
+            category: 'scenarios',
+            description: 'Tarih, saat ve form verileriyle dinamik randevu oluşturma test akışı.'
+        },
+        {
+            id: '7omwYDPrCkQ',
+            title: 'Native Test Örneği',
+            url: 'https://www.youtube.com/watch?v=7omwYDPrCkQ',
+            start: 0,
+            category: 'scenarios',
+            description: 'Framework üzerinde uçtan uca native test örneğinin yazılması ve incelenmesi.'
+        },
+        {
+            id: 'aVBnZf6uhFc',
+            title: 'Playwright Cucumber Testlerinin Koşumu',
+            url: 'https://www.youtube.com/watch?v=aVBnZf6uhFc',
+            start: 0,
+            category: 'scenarios',
+            description: 'Playwright ve Cucumber BDD testlerinin çalıştırılması ve çıktıların takibi.'
+        },
+        {
+            id:'HiaPpu3AG_8',
+            title: 'page.pause ozelligi',
+            url:'https://www.youtube.com/watch?v=HiaPpu3AG_8',
+            start: 0,
+            category: 'scenarios',
+            description: 'Playwright page.pause ozelligi ile CodeGen ozelligininin açılmasi'
+
+        },
+        {
+            id:'dJrWJslryqA',
+            title: 'page.pause ozelligi',
+            url:'https://www.youtube.com/watch?v=dJrWJslryqA',
+            start: 0,
+            category: 'scenarios',
+            description: 'Playwright page.pause ozelligi Cucumber adimlarinin ilerletilmesi'
+
+        }
+    ];
+
+    let activeIndex = 0;
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let ytPlayer = null;
+    let isPlayerReady = false;
+
+    const activeIndexBadge = document.getElementById('activeIndexBadge');
+    const activeTimeBadge = document.getElementById('activeTimeBadge');
+    const activeTitle = document.getElementById('activeTitle');
+    const activeDescription = document.getElementById('activeDescription');
+    const activeExternalLink = document.getElementById('activeExternalLink');
+    const embedFallback = document.getElementById('embedFallback');
+    const fallbackThumb = document.getElementById('fallbackThumb');
+    const fallbackOpenBtn = document.getElementById('fallbackOpenBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const videoGrid = document.getElementById('videoGrid');
+    const emptyState = document.getElementById('emptyState');
+    const visibleCount = document.getElementById('visibleCount');
+    const searchInput = document.getElementById('searchInput');
+    const filterPills = document.querySelectorAll('.filter-pill');
+
+    function formatTime(seconds) {
+        if (!seconds || seconds <= 0) return '';
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Initialize YouTube IFrame API Player with privacy-enhanced host
+    window.onYouTubeIframeAPIReady = function() {
+        const firstVideo = videos[0];
+        ytPlayer = new YT.Player('ytPlayerMount', {
+            host: 'https://www.youtube-nocookie.com',
+            videoId: firstVideo.id,
+            playerVars: {
+                rel: 0,
+                modestbranding: 1,
+                playsinline: 1,
+                start: firstVideo.start || 0,
+                origin: window.location.origin !== 'null' ? window.location.origin : undefined
+            },
+            events: {
+                onReady: () => {
+                    isPlayerReady = true;
+                    const iframe = ytPlayer.getIframe();
+                    if (iframe) {
+                        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    }
+                },
+                onError: () => {
+                    // Show fallback UI if YouTube blocks playback (e.g. Error 101/150/153)
+                    embedFallback.classList.remove('hidden');
+                }
+            }
+        });
+    };
+
+    function updateMetadataUI(index) {
+        const video = videos[index];
+        const num = String(index + 1).padStart(2, '0');
+        const total = String(videos.length).padStart(2, '0');
+
+        activeIndexBadge.textContent = `BÖLÜM ${num} / ${total}`;
+        activeTitle.textContent = video.title;
+        activeDescription.textContent = video.description;
+        activeExternalLink.href = video.url;
+        fallbackOpenBtn.href = video.url;
+        fallbackThumb.src = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+        embedFallback.classList.add('hidden');
+
+        if (video.start > 0) {
+            activeTimeBadge.textContent = `Başlangıç ${formatTime(video.start)}`;
+            activeTimeBadge.classList.remove('hidden');
+        } else {
+            activeTimeBadge.classList.add('hidden');
+        }
+    }
+
+    function selectVideo(index, autoplay = false) {
+        activeIndex = index;
+        const video = videos[index];
+        updateMetadataUI(index);
+
+        if (isPlayerReady && ytPlayer) {
+            const payload = {
+                videoId: video.id,
+                startSeconds: video.start || 0
+            };
+            if (autoplay) {
+                ytPlayer.loadVideoById(payload);
+            } else {
+                ytPlayer.cueVideoById(payload);
+            }
+        }
+
+        renderGrid();
+    }
+
+    function renderGrid() {
+        const filtered = videos
+            .map((video, originalIndex) => ({ ...video, originalIndex }))
+            .filter((v) => {
+                const matchesFilter = currentFilter === 'all' || v.category === currentFilter;
+                const matchesSearch = v.title.toLowerCase().includes(searchQuery.toLowerCase().trim());
+                return matchesFilter && matchesSearch;
+            });
+
+        visibleCount.textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+            videoGrid.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        videoGrid.innerHTML = filtered.map((video) => {
+            const isActive = video.originalIndex === activeIndex;
+            const num = String(video.originalIndex + 1).padStart(2, '0');
+            const timeStr = formatTime(video.start);
+
+            return `
+          <article
+            onclick="handleCardClick(${video.originalIndex})"
+            class="video-card group cursor-pointer rounded-2xl border bg-white ${
+                isActive
+                    ? 'active border-sky-600'
+                    : 'border-slate-200/90 hover:border-slate-300'
+            } overflow-hidden flex flex-col"
+          >
+            <!-- Thumbnail -->
+            <div class="relative aspect-video bg-slate-200 overflow-hidden">
+              <img
+                src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg"
+                alt="${video.title}"
+                loading="lazy"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-slate-900/10 to-transparent"></div>
+
+              <!-- Episode Number -->
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur-md border border-slate-200/80 font-mono text-xs font-bold text-slate-800 shadow-xs">
+                ${num}
+              </span>
+
+              <!-- Start Timestamp Badge -->
+              ${timeStr ? `
+                <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-slate-900/85 backdrop-blur-md font-mono text-[11px] text-sky-300">
+                  @ ${timeStr}
+                </span>
+              ` : ''}
+
+              <!-- Play Button Overlay -->
+              <div class="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity">
+                <div class="w-12 h-12 rounded-full ${
+                isActive ? 'bg-sky-600 text-white scale-105' : 'bg-white/90 text-slate-900 group-hover:bg-sky-600 group-hover:text-white'
+            } backdrop-blur-md flex items-center justify-center shadow-lg transition-all duration-200">
+                  <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <h4 class="font-semibold text-[15px] text-slate-900 group-hover:text-sky-600 transition-colors leading-snug">
+                  ${video.title}
+                </h4>
+                <p class="mt-1.5 text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                  ${video.description}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span class="${isActive ? 'text-sky-600 font-semibold' : 'text-slate-500'}">
+                  ${isActive ? '● Seçili Video' : 'Oynatmak için tıkla'}
+                </span>
+                <a
+                  href="${video.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="event.stopPropagation()"
+                  title="YouTube'da Aç"
+                  class="inline-flex items-center gap-1 text-slate-500 hover:text-sky-600 font-medium transition-colors"
+                >
+                  <span>YouTube</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5v14h14"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+        }).join('');
+    }
+
+    window.handleCardClick = function(index) {
+        selectVideo(index, true);
+        document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    nextBtn.addEventListener('click', () => {
+        const next = (activeIndex + 1) % videos.length;
+        selectVideo(next, true);
+    });
+
+    searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderGrid();
+    });
+
+    filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+            currentFilter = pill.dataset.filter;
+            filterPills.forEach((p) => {
+                const active = p.dataset.filter === currentFilter;
+                p.className = active
+                    ? 'filter-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white border border-sky-600 shadow-2xs transition'
+                    : 'filter-pill px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900 transition';
+            });
+            renderGrid();
+        });
+    });
+
+    // Initialize UI immediately
+    updateMetadataUI(0);
+    renderGrid();
+</script>
+</body>
+</html>
