@@ -3,44 +3,73 @@ import {getAdminToken} from "./AdminToken.spec";
 import {Config} from "../../../Config";
 
 
-test('US013TC01_ATINBT_post.--> statusCode=422;  message="The title field is required. (and 3 more errors)"" oldugu dogrulanmali.', async ({request}) => {
+test('US013TC02_ATBF_post--> statusCode=422, message=The title field is required. (and 3 more errors)" oldugu dogrulanmali', async ({request}) => {
 
-    // token
-    // body
-    // token
+    // ADMİN true
+    // body false
+    // statusCode 422
+    // message The title field is required. (and 3 more errors)
+    // token alma adimi
     const token = await getAdminToken(request);
 
+    // post body hazirlanmasi
 
-    // postSorgusu hazırlama kısmı
-    const pricePost = await request.post(`${Config.baseURL}/api/addPricePlan`,
+
+
+    // request olusturulmasi
+    const priceCreate = await request.post(`${Config.baseURL}/api/addPricePlan`,
 
         {
             headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
+                "content-type": "application/json",
                 'x-api-key': Config.apiKey,
-                'Accept': 'application/json',
+                'Authorization': `Bearer ${token}`,
 
-            }
+            },
 
-        }
-    );
+        });
 
-    expect(pricePost.status()).toBe(422);
+    // status controlu
+    expect(priceCreate.status()).toBe(422);
 
-    const pricePostBody = await pricePost.json();
-    console.log(pricePostBody);
+    // response json formatina donusturmek
+    const priceCreateResponse=await priceCreate.json();
+    console.log(priceCreateResponse);
 
-    // dogrulama adimlari
-    expect(pricePostBody.message).toBe('The title field is required. (and 3 more errors)');
-    console.log('Message dogrulama adimi gecti');
+    expect(priceCreateResponse.message).toBe('The title field is required. (and 3 more errors)');
 
-    expect(pricePostBody.errors.title[0]).toBe('The title field is required.');
-    expect(pricePostBody.errors.dateRange[0]).toBe('The date range field is required.');
-    expect(pricePostBody.errors.discount[0]).toBe('The discount field is required.');
-    expect(pricePostBody.errors.webinar_id[0]).toBe('The webinar id field is required.');
+    expect(priceCreateResponse.errors.title[0]).toBe('The title field is required.');
 
-    console.log(' dogrulama adimlari gecti');
+    expect(priceCreateResponse.errors.dateRange[0]).toBe('The date range field is required.');
+
+    expect(priceCreateResponse.errors.discount[0]).toBe('The discount field is required.');
+
+    expect(priceCreateResponse.errors.webinar_id[0]).toBe('The webinar id field is required.');
+
+    // dogrulama adimleri
+
+
+    console.dir('<==Dogrulamalar gecti==>');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -51,4 +80,3 @@ test('US013TC01_ATINBT_post.--> statusCode=422;  message="The title field is req
 
 
 });
-

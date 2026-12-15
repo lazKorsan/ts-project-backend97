@@ -1,117 +1,83 @@
 import {test, expect} from '@playwright/test';
 import {getAdminToken} from "./AdminToken.spec";
 import {Config} from "../../../Config";
-import {GET} from "./US011TC01_ATIN_get.spec";
 
 
-test('US013TC04_ATBT_post_get-->dönen Added Price Plans ID ile /api/pricePlan/{id} endpoint\'ine GET request gönderilerek kayıt oluşturulduğu doğrulanabilir.)', async ({request}) => {
+test('US013TC01_ATBT_post--> statusCode=200, remark="success"; Message="Successfully Added."', async ({request}) => {
 
-    // token
-    // body
-    // token
+    // token alma adimi
     const token = await getAdminToken(request);
 
-
-    // post hazirlama
-    const data={
-        "title":"Test Price Plans",
-        "dateRange":"2024-06-01 - 2024-06-30",
-        "discount":20,
-        "capacity":50,
-        "webinar_id":2002
+    // post body hazirlanmasi
+    const data = {
+        "title": "Test Price Plans",
+        "dateRange": "2024-06-01 - 2024-06-30",
+        "discount": 20,
+        "capacity": 50,
+        "webinar_id": 2002
     };
 
 
-    // postSorgusu hazırlama kısmı
-    const pricePost= await request.post(`${Config.baseURL}/api/addPricePlan`,
+    // request olusturulmasi
+    const priceCreate = await request.post(`${Config.baseURL}/api/addPricePlan`,
 
         {
             headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
+                "content-type": "application/json",
                 'x-api-key': Config.apiKey,
-                'Accept': 'application/json',
+                'Authorization': `Bearer ${token}`,
 
             },
             data: data
-        }
+        });
+
+    // status controlu
+    expect(priceCreate.status()).toBe(200);
+
+    // response json formatina donusturmek
+    const priceCreateResponse = await priceCreate.json();
 
 
-    );
-
-    expect(pricePost.status()).toBe(200);
-
-    const pricePostBody = await pricePost.json();
-    console.log(pricePostBody);
-
-    expect(pricePostBody.remark).toBe('success');
-    expect(pricePostBody.Message).toBe('Successfully Added.');
-
-    console.log('Dogrulama adimlari gecti');
+    // dogrulama adimleri
+    expect(priceCreateResponse.remark).toBe('success');
+    expect(priceCreateResponse.Message).toBe('Successfully Added.');
+    console.log('Post dogrulamalari gecti');
 
     // degerlerin konsola yazdirilmasi
-    const addedPricePlansID='Added Price Plans ID';
-    const addedPricePalnsTitle='Added Price Plans Title';
-    const webinarID='Webinar Id';
 
-    console.dir(pricePostBody[addedPricePlansID]);
-    console.dir(pricePostBody[addedPricePalnsTitle]);
-    console.dir(pricePostBody[webinarID]);
+    const addedPricePlansID = 'Added Price Plans ID';
 
-    const addedID: number =pricePostBody[addedPricePlansID];
 
-    // GET sorgusu gonderme adimlari
-    const singlePrice= await GET(request, `api/pricePlan/${addedID}`, token );
+    // islelmeye devam ediyoruz
+    console.log(priceCreateResponse[addedPricePlansID]);
 
+    const addedID: number = priceCreateResponse[addedPricePlansID];
+    console.log(addedID);
+
+
+    // get singlePrice
+
+    const singlePrice = await request.get(`${Config.baseURL}/api/pricePlan/${addedID}`, {
+        headers: {
+            "content-type": "application/json",
+            'x-api-key': Config.apiKey,
+            'Authorization': `Bearer ${token}`,
+        }
+    });
+
+    // get sorgusu dogrumu
     expect(singlePrice.status()).toBe(200);
 
-    const response = await singlePrice.json();
-    console.log(response);
+    const singlePriceResponse = await singlePrice.json();
+    console.log(singlePriceResponse);
 
-    const retturnID=response.data.id;
-
-    expect(response.data.id).toBe(addedID);
-    console.log(`Post sorgusu ile uretilen ${addedID} degeri ile get sorgusundan donen ID degeri ${retturnID} esit`);
-
-
+    // id dogrulama adimi
+    expect(singlePriceResponse.data.id).toBe(addedID);
+    const returnID = singlePriceResponse.data.id;
+    console.dir(`Price Plans uretilen ID numarasi ${addedID} degeri ile get sorgusundan donen ID ${returnID} degerleri esittir`)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    console.log('Dogrulamalar gecti');
 
 
 });
-
