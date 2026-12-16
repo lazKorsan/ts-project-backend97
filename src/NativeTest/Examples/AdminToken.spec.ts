@@ -25,8 +25,11 @@ test('Admin Token', async ({request}) => {
 
     const tokenBody = await tokenResponse.json();
     console.log(tokenBody);
-    const token = tokenBody.data.acces_token;
+    const token = tokenBody.data.access_token;
     console.log('Token: ', token);
+
+
+
 
 
 });
@@ -76,6 +79,28 @@ test('Admin TokenTC03', async ({request}) => {
 
 
 });
+
+
+test('aaa', async ({request}) => {
+
+
+    const tokenResponse = await request.post(`${Config.baseURL}/api/token`, {
+        headers: {},
+        data: {}
+    })
+
+
+})
+
+
+test('aa', async ({request}) => {
+
+    const tokenResponse = await request.post(`${Config.baseURL}/api/token`, {
+        headers: {},
+        data: {}
+    })
+
+})
 
 
 
